@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#eef2f5"/>
+  <g fill="none" stroke="#a8b3bd" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="260" y="215" width="280" height="190" rx="24"/>
+    <circle cx="400" cy="310" r="54"/>
+    <path d="M330 215l18-30h104l18 30"/>
+  </g>
+  <text x="400" y="475" font-family="system-ui, sans-serif" font-size="26" fill="#9aa5af" text-anchor="middle">暂无图片</text>
+</svg>

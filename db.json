@@ -1,12 +1,12 @@
 {
   "goods": [
-    { "id": 1, "title": "二手自行车", "price": 180, "desc": "骑了半年，九成新", "img": "/images/bike.jpg" },
-    { "id": 2, "title": "英语四级真题", "price": 15, "desc": "做过三套，有笔记", "img": "/images/books.jpg" },
-    { "id": 3, "title": "蓝牙耳机", "price": 60, "desc": "头戴式，九成新", "img": "/images/headphones.jpg" },
-    { "id": 4, "title": "机械键盘", "price": 120, "desc": "青轴，手感好", "img": "/images/keyboard.jpg" },
-    { "id": 5, "title": "瑜伽垫", "price": 30, "desc": "只用过几次", "img": "/images/yoga.jpg" },
-    { "id": 6, "title": "保温杯", "price": 20, "desc": "全新未拆封", "img": "/images/thermos.jpg" },
-    { "id": 7, "title": "衣架", "price": 10, "desc": "有30个", "img": "/images/hanger.jpg" },
-    { "id": 8, "title": "大疆相机", "price": 800, "desc": "用了2年,功能完好", "img": "/images/dji.jpg" }
+    { "id": 1, "title": "二手自行车", "price": 180, "desc": "骑了半年，九成新", "img": "/images/bike.jpg", "category": "运动" },
+    { "id": 2, "title": "英语四级真题", "price": 15, "desc": "做过三套，有笔记", "img": "/images/books.jpg", "category": "书籍" },
+    { "id": 3, "title": "蓝牙耳机", "price": 60, "desc": "头戴式，九成新", "img": "/images/headphones.jpg", "category": "数码" },
+    { "id": 4, "title": "机械键盘", "price": 120, "desc": "青轴，手感好", "img": "/images/keyboard.jpg", "category": "数码" },
+    { "id": 5, "title": "瑜伽垫", "price": 30, "desc": "只用过几次", "img": "/images/yoga.jpg", "category": "运动" },
+    { "id": 6, "title": "保温杯", "price": 20, "desc": "全新未拆封", "img": "/images/thermos.jpg", "category": "生活" },
+    { "id": 7, "title": "衣架", "price": 10, "desc": "有30个", "img": "/images/hanger.jpg", "category": "生活" },
+    { "id": 8, "title": "大疆相机", "price": 800, "desc": "用了2年,功能完好", "img": "/images/dji.jpg", "category": "数码" }
   ]
 }

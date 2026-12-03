@@ -1,53 +1,108 @@
-
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue'
 import db from '../../db.json'
+import { getLocalGoods, getFavorites, toggleFavorite } from '../utils/storage'
 
 const goods = ref([])
 const keyword = ref('')
+const category = ref('全部')
+const sort = ref('default')
+const currentPage = ref(1)
+const pageSize = 4
+const favorites = ref(getFavorites())
 
 onMounted(async () => {
   if (import.meta.env.DEV) {
     const res = await fetch('http://localhost:3000/goods')
     goods.value = await res.json()
   } else {
-    goods.value = db.goods
+    goods.value = [...getLocalGoods(), ...db.goods]
   }
 })
-const filtered = computed(() =>
-  goods.value.filter(item => item.title.includes(keyword.value))
-  )
-  const currentPage = ref(1)
-  const pageSize = 4
+
+const categories = computed(() => [
+  '全部',
+  ...new Set(goods.value.map(item => item.category || '其他')),
+])
+
+const filtered = computed(() => {
+  let list = goods.value.filter(item => item.title.includes(keyword.value))
+  if (category.value !== '全部') {
+    list = list.filter(item => (item.category || '其他') === category.value)
+  }
+  if (sort.value === 'asc') list = [...list].sort((a, b) => a.price - b.price)
+  if (sort.value === 'desc') list = [...list].sort((a, b) => b.price - a.price)
+  return list
+})
 
 const paged = computed(() =>
   filtered.value.slice(
     (currentPage.value - 1) * pageSize,
     currentPage.value * pageSize
-    )
-    )
-    watch(keyword, () => {
+  )
+)
+
+watch([keyword, category, sort], () => {
   currentPage.value = 1
 })
+
+function isFav(id) {
+  return favorites.value.includes(String(id))
+}
+
+function fav(id) {
+  favorites.value = toggleFavorite(id)
+}
 </script>
+
 <template>
   <div class="page">
-    <h1>校园二手交易</h1>
-    <input v-model="keyword" placeholder="输入商品名搜索" />
-    <div class="list">
-      <router-link
-        class="card"
-        v-for="item in paged"
-        :key="item.id"
-        :to="'/detail/' + item.id"
-      >
-        <img class="cover" :src="item.img" :alt="item.title" />
-        <h2>{{ item.title }}</h2>
-        <p class="price">￥{{ item.price }}</p>
-        <p class="desc">{{ item.desc }}</p>
+    <div class="page-head">
+      <div>
+        <h1>全部商品</h1>
+        <p class="sub">共 {{ filtered.length }} 件 · 你想要 {{ favorites.length }} 件</p>
+      </div>
+      <router-link class="publish-btn" to="/publish">+ 发布商品</router-link>
+    </div>
+
+    <div class="toolbar">
+      <input v-model="keyword" class="search" placeholder="搜索商品名称" />
+      <select v-model="category" class="select">
+        <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+      </select>
+      <select v-model="sort" class="select">
+        <option value="default">默认排序</option>
+        <option value="asc">价格从低到高</option>
+        <option value="desc">价格从高到低</option>
+      </select>
+    </div>
+
+    <p v-if="filtered.length === 0" class="empty">没有找到相关商品，换个关键词或分类试试。</p>
+
+    <div v-else class="list">
+      <router-link class="card" v-for="item in paged" :key="item.id" :to="'/detail/' + item.id">
+        <div class="cover-wrap">
+          <img class="cover" :src="item.img" :alt="item.title" />
+          <span class="tag">{{ item.category || '其他' }}</span>
+          <button
+            type="button"
+            class="fav"
+            :class="{ on: isFav(item.id) }"
+            @click.prevent.stop="fav(item.id)"
+          >
+            {{ isFav(item.id) ? '♥' : '♡' }}
+          </button>
+        </div>
+        <div class="card-body">
+          <h3>{{ item.title }}</h3>
+          <p class="price">￥{{ item.price }}</p>
+          <p class="desc">{{ item.desc }}</p>
+        </div>
       </router-link>
     </div>
+
     <el-pagination
+      v-if="filtered.length > pageSize"
       v-model:current-page="currentPage"
       :page-size="pageSize"
       :total="filtered.length"
@@ -58,26 +113,146 @@ const paged = computed(() =>
 </template>
 
 <style scoped>
-.page { padding: 24px; }
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.page-head h1 {
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+.sub {
+  color: #8a94a0;
+  font-size: 14px;
+}
+.publish-btn {
+  background: var(--brand);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.publish-btn:hover {
+  background: #1a97b0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.search,
+.select {
+  height: 40px;
+  border: 1px solid #dfe4ea;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 14px;
+  background: #fff;
+  color: #1f2937;
+  outline: none;
+}
+.search {
+  flex: 1;
+  min-width: 200px;
+}
+.search:focus,
+.select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(34, 177, 205, 0.12);
+}
+.empty {
+  padding: 60px 0;
+  text-align: center;
+  color: #8a94a0;
+}
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
 }
 .card {
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  padding: 16px;
-  text-decoration: none;
-  color: inherit;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.12);
+}
+.cover-wrap {
+  position: relative;
 }
 .cover {
+  display: block;
   width: 100%;
-  height: 140px;
+  height: 160px;
   object-fit: cover;
 }
-.card h2 { font-size: 16px; margin: 0 0 8px; }
-.price { color: #e4393c; font-weight: bold; margin: 0 0 6px; }
-.desc { color: #888; font-size: 13px; margin: 0; }
-.pager { margin-top: 16px; justify-content: center; }
+.tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.fav {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #8a94a0;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, color 0.15s;
+}
+.fav:hover {
+  transform: scale(1.1);
+}
+.fav.on {
+  color: #e4393c;
+}
+.card-body {
+  padding: 14px 16px 18px;
+}
+.card-body h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.price {
+  color: #e4393c;
+  font-weight: 700;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.desc {
+  color: #8a94a0;
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pager {
+  margin-top: 24px;
+  justify-content: center;
+}
 </style>
