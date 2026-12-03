@@ -6,6 +6,7 @@
   <router-view />
 </template>
 
+<style>
 .nav {
   display: flex;
   gap: 20px;
@@ -15,3 +16,4 @@
 }
 .nav a { color: #666; }
 .nav a.router-link-active { color: #22b1cd; font-weight: 600; }
+</style>
