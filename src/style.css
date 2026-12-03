@@ -1,6 +1,9 @@
 :root {
-  --brand: #22b1cd;
-  --el-color-primary: #22b1cd;
+  --brand: #52b788;
+  --brand-dark: #3f9a6f;
+  --brand-soft: #e8f5ee;
+  --price: #e76f51;
+  --el-color-primary: #52b788;
 }
 
 * {
@@ -11,7 +14,7 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
   color: #1f2937;
-  background: #f6f8fa;
+  background: #f7fbf8;
 }
 
 a {

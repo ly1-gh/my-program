@@ -9,17 +9,34 @@
       </nav>
     </div>
   </header>
-  <router-view />
+  <main class="main">
+    <router-view />
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>校园二手 · 课程演示项目</span>
+      <span>联系电话：138-0000-0000 ｜ 地址：XX 大学东区 3 栋</span>
+    </div>
+  </footer>
 </template>
 
 <style>
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.main {
+  flex: 1;
+}
 .header {
   position: sticky;
   top: 0;
   z-index: 10;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e3f0e8;
 }
 .header-inner {
   max-width: 1100px;
@@ -49,7 +66,7 @@
   transition: background 0.2s;
 }
 .nav a:hover {
-  background: #f1f5f9;
+  background: var(--brand-soft);
 }
 .nav a.router-link-active {
   color: var(--brand);
@@ -60,10 +77,26 @@
   color: #fff;
 }
 .nav a.publish:hover {
-  background: #1a97b0;
+  background: var(--brand-dark);
 }
 .nav a.publish.router-link-active {
   color: #fff;
+}
+.footer {
+  margin-top: 40px;
+  border-top: 1px solid #e3f0e8;
+  background: #fff;
+}
+.footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: #8a94a0;
+  font-size: 13px;
 }
 @media (max-width: 640px) {
   .header-inner {
@@ -82,6 +115,10 @@
   }
   .nav a.publish {
     padding: 7px 10px;
+  }
+  .footer-inner {
+    padding: 16px;
+    flex-direction: column;
   }
 }
 </style>

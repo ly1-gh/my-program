@@ -25,6 +25,10 @@ const isFav = computed(() =>
 function fav() {
   if (item.value) favorites.value = toggleFavorite(item.value.id)
 }
+
+function formatPhone(value) {
+  return value ? value.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3') : ''
+}
 </script>
 
 <template>
@@ -40,6 +44,20 @@ function fav() {
         <h1>{{ item.title }}</h1>
         <p class="price">￥{{ item.price }}</p>
         <p class="desc">{{ item.desc }}</p>
+
+        <div class="contact">
+          <h3>联系方式</h3>
+          <p>
+            <span>电话</span>
+            <a v-if="item.phone" :href="'tel:' + item.phone">{{ formatPhone(item.phone) }}</a>
+            <em v-else>站内联系</em>
+          </p>
+          <p>
+            <span>地点</span>
+            <b>{{ item.location || '校内自提' }}</b>
+          </p>
+        </div>
+
         <button type="button" class="fav-btn" :class="{ on: isFav }" @click="fav">
           {{ isFav ? '♥ 已想要' : '♡ 我想要' }}
         </button>
@@ -66,7 +84,7 @@ function fav() {
   background: #fff;
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
 }
 .media {
   flex: 0 0 420px;
@@ -77,7 +95,7 @@ function fav() {
   height: 320px;
   object-fit: cover;
   border-radius: 12px;
-  background: #eef2f5;
+  background: #eef5f0;
 }
 .info {
   flex: 1;
@@ -85,8 +103,8 @@ function fav() {
 }
 .tag {
   display: inline-block;
-  background: rgba(34, 177, 205, 0.12);
-  color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
   font-size: 12px;
   padding: 3px 10px;
   border-radius: 999px;
@@ -97,7 +115,7 @@ function fav() {
   margin-bottom: 12px;
 }
 .price {
-  color: #e4393c;
+  color: var(--price);
   font-size: 26px;
   font-weight: 700;
   margin-bottom: 16px;
@@ -106,7 +124,39 @@ function fav() {
   color: #6b7280;
   font-size: 15px;
   line-height: 1.7;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
+}
+.contact {
+  background: var(--brand-soft);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+}
+.contact h3 {
+  font-size: 14px;
+  color: var(--brand-dark);
+  margin-bottom: 10px;
+}
+.contact p {
+  font-size: 14px;
+  color: #4b5563;
+  margin: 6px 0;
+}
+.contact span {
+  display: inline-block;
+  width: 44px;
+  color: #8a94a0;
+}
+.contact a {
+  color: var(--brand-dark);
+  font-weight: 600;
+}
+.contact b {
+  font-weight: 500;
+}
+.contact em {
+  font-style: normal;
+  color: #8a94a0;
 }
 .fav-btn {
   border: 1px solid #dfe4ea;
@@ -120,12 +170,12 @@ function fav() {
 }
 .fav-btn:hover {
   border-color: var(--brand);
-  color: var(--brand);
+  color: var(--brand-dark);
 }
 .fav-btn.on {
-  background: #fff1f0;
-  border-color: #f5b5b2;
-  color: #e4393c;
+  background: #fff3ef;
+  border-color: #f2b8a5;
+  color: var(--price);
 }
 .empty {
   padding: 80px 0;

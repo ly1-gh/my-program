@@ -8,11 +8,13 @@ const title = ref('')
 const price = ref('')
 const desc = ref('')
 const category = ref('数码')
+const phone = ref('')
+const location = ref('')
 const image = ref('')
 const error = ref('')
 const submitting = ref(false)
 
-const categories = ['数码', '书籍', '生活', '运动', '其他']
+const categories = ['数码', '书籍', '生活', '运动', '兴趣', '其他']
 
 function pickFile(event) {
   const file = event.target.files[0]
@@ -44,6 +46,10 @@ async function submit() {
     error.value = '请填写正确的价格'
     return
   }
+  if (phone.value && !/^1\d{10}$/.test(phone.value.trim())) {
+    error.value = '手机号格式不对，应为 11 位数字'
+    return
+  }
 
   submitting.value = true
   const payload = {
@@ -51,6 +57,8 @@ async function submit() {
     price: Number(price.value),
     desc: desc.value.trim() || '暂无描述',
     category: category.value,
+    phone: phone.value.trim(),
+    location: location.value.trim() || '校内自提',
     img: image.value || '/images/placeholder.svg',
   }
 
@@ -78,7 +86,7 @@ async function submit() {
   <div class="page">
     <h1>发布商品</h1>
     <p class="tip">
-      线上演示版没有后端，新商品会保存在你当前浏览器里；本地开发时会写入 json-server。
+      联系电话和地址会显示在商品详情页。线上演示版没有后端，新商品只保存在你当前浏览器里；本地开发时会写入 json-server。
     </p>
 
     <form class="form" @submit.prevent="submit">
@@ -97,6 +105,17 @@ async function submit() {
           <select v-model="category">
             <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
           </select>
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="field">
+          <span>联系电话</span>
+          <input v-model="phone" type="tel" placeholder="13800000000" />
+        </label>
+        <label class="field">
+          <span>交易地点</span>
+          <input v-model="location" placeholder="例如：东区 3 栋 201" />
         </label>
       </div>
 
@@ -136,7 +155,7 @@ h1 {
   background: #fff;
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   max-width: 640px;
 }
 .field {
@@ -165,7 +184,7 @@ h1 {
 .field select:focus,
 .field textarea:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(34, 177, 205, 0.12);
+  box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.16);
 }
 .row {
   display: flex;
@@ -183,7 +202,7 @@ h1 {
   object-fit: cover;
 }
 .error {
-  color: #e4393c;
+  color: var(--price);
   font-size: 14px;
   margin-bottom: 14px;
 }
@@ -198,7 +217,7 @@ h1 {
   cursor: pointer;
 }
 .submit:hover {
-  background: #1a97b0;
+  background: var(--brand-dark);
 }
 .submit:disabled {
   opacity: 0.6;

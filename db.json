@@ -1,12 +1,16 @@
 {
   "goods": [
-    { "id": 1, "title": "二手自行车", "price": 180, "desc": "骑了半年，九成新", "img": "/images/bike.jpg", "category": "运动" },
-    { "id": 2, "title": "英语四级真题", "price": 15, "desc": "做过三套，有笔记", "img": "/images/books.jpg", "category": "书籍" },
-    { "id": 3, "title": "蓝牙耳机", "price": 60, "desc": "头戴式，九成新", "img": "/images/headphones.jpg", "category": "数码" },
-    { "id": 4, "title": "机械键盘", "price": 120, "desc": "青轴，手感好", "img": "/images/keyboard.jpg", "category": "数码" },
-    { "id": 5, "title": "瑜伽垫", "price": 30, "desc": "只用过几次", "img": "/images/yoga.jpg", "category": "运动" },
-    { "id": 6, "title": "保温杯", "price": 20, "desc": "全新未拆封", "img": "/images/thermos.jpg", "category": "生活" },
-    { "id": 7, "title": "衣架", "price": 10, "desc": "有30个", "img": "/images/hanger.jpg", "category": "生活" },
-    { "id": 8, "title": "大疆相机", "price": 800, "desc": "用了2年,功能完好", "img": "/images/dji.jpg", "category": "数码" }
+    { "id": 1, "title": "二手自行车", "price": 180, "desc": "骑了半年，九成新", "img": "/images/bike.jpg", "category": "运动", "phone": "13800000001", "location": "东区 3 栋 201" },
+    { "id": 2, "title": "英语四级真题", "price": 15, "desc": "做过三套，有笔记", "img": "/images/books.jpg", "category": "书籍", "phone": "13800000002", "location": "图书馆南门" },
+    { "id": 3, "title": "蓝牙耳机", "price": 60, "desc": "头戴式，九成新", "img": "/images/headphones.jpg", "category": "数码", "phone": "13800000003", "location": "西区 6 栋 312" },
+    { "id": 4, "title": "机械键盘", "price": 120, "desc": "青轴，手感好", "img": "/images/keyboard.jpg", "category": "数码", "phone": "13800000004", "location": "东区 3 栋 205" },
+    { "id": 5, "title": "瑜伽垫", "price": 30, "desc": "只用过几次", "img": "/images/yoga.jpg", "category": "运动", "phone": "13800000005", "location": "西区 2 栋 108" },
+    { "id": 6, "title": "保温杯", "price": 20, "desc": "全新未拆封", "img": "/images/thermos.jpg", "category": "生活", "phone": "13800000006", "location": "北区食堂门口" },
+    { "id": 7, "title": "衣架", "price": 10, "desc": "有30个", "img": "/images/hanger.jpg", "category": "生活", "phone": "13800000007", "location": "东区 5 栋 410" },
+    { "id": 8, "title": "大疆相机", "price": 800, "desc": "用了2年，功能完好", "img": "/images/dji.jpg", "category": "数码", "phone": "13800000008", "location": "西区 1 栋 302" },
+    { "id": 9, "title": "斯伯丁篮球", "price": 45, "desc": "打了三次，送气筒", "img": "/images/basketball.jpg", "category": "运动", "phone": "13800000009", "location": "体育馆门口" },
+    { "id": 10, "title": "无线鼠标", "price": 35, "desc": "静音款，含电池", "img": "/images/mouse.jpg", "category": "数码", "phone": "13800000010", "location": "东区 4 栋 216" },
+    { "id": 11, "title": "民谣吉他", "price": 260, "desc": "41寸，送琴包和拨片", "img": "/images/guitar.jpg", "category": "兴趣", "phone": "13800000011", "location": "西区 7 栋 501" },
+    { "id": 12, "title": "护眼台灯", "price": 25, "desc": "三档亮度，九成新", "img": "/images/lamp.jpg", "category": "生活", "phone": "13800000012", "location": "图书馆南门" }
   ]
 }

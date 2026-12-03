@@ -1,11 +1,13 @@
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import db from '../../db.json'
 import { getLocalGoods, getFavorites, toggleFavorite } from '../utils/storage'
 
+const route = useRoute()
 const goods = ref([])
 const keyword = ref('')
-const category = ref('全部')
+const category = ref(route.query.category ? String(route.query.category) : '全部')
 const sort = ref('default')
 const currentPage = ref(1)
 const pageSize = 4
@@ -45,6 +47,14 @@ const paged = computed(() =>
 watch([keyword, category, sort], () => {
   currentPage.value = 1
 })
+
+watch(
+  () => route.query.category,
+  value => {
+    category.value = value ? String(value) : '全部'
+    currentPage.value = 1
+  }
+)
 
 function isFav(id) {
   return favorites.value.includes(String(id))
@@ -97,6 +107,7 @@ function fav(id) {
           <h3>{{ item.title }}</h3>
           <p class="price">￥{{ item.price }}</p>
           <p class="desc">{{ item.desc }}</p>
+          <p class="loc">📍 {{ item.location || '校内自提' }}</p>
         </div>
       </router-link>
     </div>
@@ -138,7 +149,7 @@ function fav(id) {
   white-space: nowrap;
 }
 .publish-btn:hover {
-  background: #1a97b0;
+  background: var(--brand-dark);
 }
 .toolbar {
   display: flex;
@@ -164,7 +175,7 @@ function fav(id) {
 .search:focus,
 .select:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(34, 177, 205, 0.12);
+  box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.16);
 }
 .empty {
   padding: 60px 0;
@@ -180,12 +191,12 @@ function fav(id) {
   background: #fff;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.12);
+  box-shadow: 0 10px 24px rgba(63, 154, 111, 0.16);
 }
 .cover-wrap {
   position: relative;
@@ -200,7 +211,7 @@ function fav(id) {
   position: absolute;
   left: 10px;
   top: 10px;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(63, 154, 111, 0.92);
   color: #fff;
   font-size: 12px;
   padding: 3px 8px;
@@ -228,7 +239,7 @@ function fav(id) {
   transform: scale(1.1);
 }
 .fav.on {
-  color: #e4393c;
+  color: var(--price);
 }
 .card-body {
   padding: 14px 16px 18px;
@@ -239,7 +250,7 @@ function fav(id) {
   margin-bottom: 6px;
 }
 .price {
-  color: #e4393c;
+  color: var(--price);
   font-weight: 700;
   font-size: 17px;
   margin-bottom: 6px;
@@ -247,9 +258,14 @@ function fav(id) {
 .desc {
   color: #8a94a0;
   font-size: 13px;
+  margin-bottom: 4px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.loc {
+  color: #9aa5af;
+  font-size: 12px;
 }
 .pager {
   margin-top: 24px;
@@ -295,6 +311,9 @@ function fav(id) {
   }
   .desc {
     font-size: 12px;
+  }
+  .loc {
+    font-size: 11px;
   }
   .fav {
     width: 26px;
