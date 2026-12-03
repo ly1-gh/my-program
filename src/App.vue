@@ -1,3 +1,7 @@
+<script setup>
+import { platformContact } from './config'
+</script>
+
 <template>
   <header class="header">
     <div class="header-inner">
@@ -16,7 +20,7 @@
   <footer class="footer">
     <div class="footer-inner">
       <span>校园二手 · 课程演示项目</span>
-      <span>联系电话：138-0000-0000 ｜ 地址：XX 大学东区 3 栋</span>
+      <span>联系电话：{{ platformContact.phoneDisplay }} ｜ 地址：{{ platformContact.location }}</span>
     </div>
   </footer>
 </template>

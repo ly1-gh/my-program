@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import db from '../../db.json'
 import { getLocalGoods, getFavorites, toggleFavorite } from '../utils/storage'
+import { platformContact } from '../config'
 
 const route = useRoute()
 const item = ref(null)
@@ -48,13 +49,21 @@ function formatPhone(value) {
         <div class="contact">
           <h3>联系方式</h3>
           <p>
-            <span>电话</span>
+            <span>发布人电话</span>
             <a v-if="item.phone" :href="'tel:' + item.phone">{{ formatPhone(item.phone) }}</a>
             <em v-else>站内联系</em>
           </p>
           <p>
-            <span>地点</span>
+            <span>交易地点</span>
             <b>{{ item.location || '校内自提' }}</b>
+          </p>
+          <p>
+            <span>平台电话</span>
+            <a :href="'tel:' + platformContact.phone">{{ platformContact.phoneDisplay }}</a>
+          </p>
+          <p>
+            <span>平台地址</span>
+            <b>{{ platformContact.location }}</b>
           </p>
         </div>
 
@@ -144,7 +153,7 @@ function formatPhone(value) {
 }
 .contact span {
   display: inline-block;
-  width: 44px;
+  width: 76px;
   color: #8a94a0;
 }
 .contact a {

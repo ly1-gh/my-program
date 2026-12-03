@@ -11,6 +11,7 @@ const router = createRouter({
     { path: '/list', component: List },
     { path: '/detail/:id', component: Detail },
     { path: '/publish', component: Publish },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
 
