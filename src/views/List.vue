@@ -255,4 +255,51 @@ function fav(id) {
   margin-top: 24px;
   justify-content: center;
 }
+@media (max-width: 640px) {
+  .page-head {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .page-head h1 {
+    font-size: 22px;
+  }
+  .publish-btn {
+    padding: 8px 14px;
+  }
+  .toolbar {
+    gap: 8px;
+  }
+  .search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .select {
+    flex: 1;
+    min-width: 0;
+  }
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .cover {
+    height: 112px;
+  }
+  .card-body {
+    padding: 10px 12px 14px;
+  }
+  .card-body h3 {
+    font-size: 14px;
+  }
+  .price {
+    font-size: 15px;
+  }
+  .desc {
+    font-size: 12px;
+  }
+  .fav {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+}
 </style>

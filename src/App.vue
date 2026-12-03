@@ -65,4 +65,23 @@
 .nav a.publish.router-link-active {
   color: #fff;
 }
+@media (max-width: 640px) {
+  .header-inner {
+    padding: 0 14px;
+    height: 54px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .nav {
+    gap: 2px;
+  }
+  .nav a {
+    padding: 7px 8px;
+    font-size: 14px;
+  }
+  .nav a.publish {
+    padding: 7px 10px;
+  }
+}
 </style>

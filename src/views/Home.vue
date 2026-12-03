@@ -134,4 +134,36 @@ const goods = ref([
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+@media (max-width: 640px) {
+  .hero {
+    padding: 32px 22px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 26px;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .cover {
+    height: 112px;
+  }
+  .card-body {
+    padding: 10px 12px 14px;
+  }
+  .card-body h3 {
+    font-size: 14px;
+  }
+  .price {
+    font-size: 15px;
+  }
+  .desc {
+    font-size: 12px;
+  }
+}
 </style>

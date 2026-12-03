@@ -204,4 +204,13 @@ h1 {
   opacity: 0.6;
   cursor: not-allowed;
 }
+@media (max-width: 640px) {
+  .form {
+    padding: 18px;
+  }
+  .row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
 </style>
