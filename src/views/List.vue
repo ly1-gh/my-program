@@ -12,11 +12,17 @@ const sort = ref('default')
 const currentPage = ref(1)
 const pageSize = 4
 const favorites = ref(getFavorites())
+const loadError = ref('')
 
 onMounted(async () => {
   if (import.meta.env.DEV) {
-    const res = await fetch('http://localhost:3000/goods')
-    goods.value = await res.json()
+    try {
+      const res = await fetch('http://localhost:3000/goods')
+      if (!res.ok) throw new Error('接口返回异常')
+      goods.value = await res.json()
+    } catch {
+      loadError.value = '接口连接失败，请确认本地 3000 端口已经启动'
+    }
   } else {
     goods.value = [...getLocalGoods(), ...db.goods]
   }
@@ -28,7 +34,10 @@ const categories = computed(() => [
 ])
 
 const filtered = computed(() => {
-  let list = goods.value.filter(item => item.title.includes(keyword.value))
+  const key = keyword.value.trim().toLowerCase()
+  let list = goods.value.filter(item =>
+    String(item.title || '').toLowerCase().includes(key)
+  )
   if (category.value !== '全部') {
     list = list.filter(item => (item.category || '其他') === category.value)
   }
@@ -87,7 +96,9 @@ function fav(id) {
       </select>
     </div>
 
-    <p v-if="filtered.length === 0" class="empty">没有找到相关商品，换个关键词或分类试试。</p>
+    <p v-if="loadError" class="error">{{ loadError }}</p>
+
+    <p v-else-if="filtered.length === 0" class="empty">没有找到相关商品，换个关键词或分类试试。</p>
 
     <div v-else class="list">
       <router-link class="card" v-for="item in paged" :key="item.id" :to="'/detail/' + item.id">
@@ -113,7 +124,7 @@ function fav(id) {
     </div>
 
     <el-pagination
-      v-if="filtered.length > pageSize"
+      v-if="!loadError && filtered.length > pageSize"
       v-model:current-page="currentPage"
       :page-size="pageSize"
       :total="filtered.length"
@@ -182,6 +193,11 @@ function fav(id) {
   text-align: center;
   color: #8a94a0;
 }
+.error {
+  padding: 24px 0;
+  color: #c0392b;
+  font-size: 14px;
+}
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -248,6 +264,9 @@ function fav(id) {
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .price {
   color: var(--price);
