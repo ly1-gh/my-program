@@ -1,20 +1,22 @@
 :root {
-  /* 品牌色：主绿、深绿、浅绿底 */
-  --brand: #2e9e6b;
-  --brand-dark: #237a52;
-  --brand-soft: #e8f5ee;
-  /* 页面背景：--bg 是容器内浅底，body 用更深的灰绿做"窗口底色" */
-  --bg: #edf5f1;
-  --surface: #fbfefc;
-  --surface-muted: #f2f8f5;
-  --border: #e2ede7;
-  --text: #2f3a36;
-  --text-muted: #6b7c75;
-  --price: #e76f51;
-  --shadow: 0 2px 10px rgba(46, 158, 107, 0.08);
+  /* 校园跳蚤市场配色：牛皮纸底 + 墨绿招牌 + 橘红价签 + 贴纸黄 */
+  --brand: #2f5d50;
+  --brand-dark: #23473d;
+  --brand-soft: #e6ebd9;
+  --bg: #f3ead6;
+  --surface: #fffaf0;
+  --surface-muted: #f1e4ca;
+  --border: #e3d4b8;
+  --text: #2c241c;
+  --text-muted: #7d6c5a;
+  --price: #d2481e;
+  /* 贴纸黄 / 胶带色，首页等地方拿来当强调色 */
+  --tag: #f2c14e;
+  --tape: rgba(226, 200, 150, 0.78);
+  --shadow: 0 2px 10px rgba(90, 66, 31, 0.12);
   --radius: 14px;
   /* 让 Element Plus 的主色跟全站一致 */
-  --el-color-primary: #2e9e6b;
+  --el-color-primary: #2f5d50;
 }
 
 * {
@@ -30,8 +32,8 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
   color: var(--text);
-  /* 比 --bg 更深的灰绿：手机屏幕外的"窗口底色" */
-  background: #dfe9e4;
+  /* 比 --bg 更深的牛皮纸色：手机屏幕外的"窗口底色" */
+  background: #e5d8bc;
 }
 
 a {

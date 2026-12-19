@@ -45,12 +45,12 @@ function logout() {
 <template>
   <div class="app-shell">
     <header class="header">
-      <router-link to="/" class="brand">校园二手</router-link>
+      <router-link to="/" class="brand">校园跳蚤市场</router-link>
 
       <!-- 桌面导航：只在宽屏显示，手机上由底部 TabBar 承担 -->
       <nav class="top-nav">
         <router-link to="/" :class="{ active: route.path === '/' }">首页</router-link>
-        <router-link to="/list" :class="{ active: route.path.startsWith('/list') }">列表</router-link>
+        <router-link to="/list" :class="{ active: route.path.startsWith('/list') }">商品</router-link>
         <router-link
           to="/publish"
           class="publish"
@@ -96,7 +96,7 @@ function logout() {
           <path d="M4 12h16" />
           <path d="M4 18h16" />
         </svg>
-        <span>列表</span>
+        <span>商品</span>
       </router-link>
 
       <!-- 中间凸起的发布按钮 -->

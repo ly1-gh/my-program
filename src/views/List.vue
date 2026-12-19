@@ -182,13 +182,14 @@ function fav(id) {
 </template>
 
 <style scoped>
-/* 头部 */
+/* 头部：标题居中，发布按钮在桌面端靠右悬浮 */
 .page-head {
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 18px;
 }
 .page-head h1 {
   font-size: 20px;
@@ -200,6 +201,10 @@ function fav(id) {
   font-size: 12px;
 }
 .publish-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
   background: var(--brand);
   color: #fff;
   padding: 9px 16px;
