@@ -1,20 +1,37 @@
 :root {
-  --brand: #52b788;
-  --brand-dark: #3f9a6f;
+  /* 品牌色：主绿、深绿、浅绿底 */
+  --brand: #2e9e6b;
+  --brand-dark: #237a52;
   --brand-soft: #e8f5ee;
+  /* 页面背景：--bg 是容器内浅底，body 用更深的灰绿做"窗口底色" */
+  --bg: #edf5f1;
+  --surface: #fbfefc;
+  --surface-muted: #f2f8f5;
+  --border: #e2ede7;
+  --text: #2f3a36;
+  --text-muted: #6b7c75;
   --price: #e76f51;
-  --el-color-primary: #52b788;
+  --shadow: 0 2px 10px rgba(46, 158, 107, 0.08);
+  --radius: 14px;
+  /* 让 Element Plus 的主色跟全站一致 */
+  --el-color-primary: #2e9e6b;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  /* 只放在 html 上，避免 body 变成滚动容器导致 header 的 sticky 失效 */
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
-  color: #1f2937;
-  background: #f7fbf8;
+  color: var(--text);
+  /* 比 --bg 更深的灰绿：手机屏幕外的"窗口底色" */
+  background: #dfe9e4;
 }
 
 a {
@@ -32,19 +49,17 @@ h3 {
   margin: 0;
 }
 
-html,
-body {
-  overflow-x: hidden;
-}
-
+/* 内容容器：宽屏用桌面宽度，窄屏在下面的媒体查询里切回手机宽度 */
 .page {
-  max-width: 1100px;
+  max-width: 1000px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px 24px 40px;
 }
 
-@media (max-width: 640px) {
+/* 手机（≤768px）：保持原来的 App 风格，底部留出 TabBar 的位置 */
+@media (max-width: 768px) {
   .page {
-    padding: 16px;
+    max-width: 480px;
+    padding: 16px 16px 84px;
   }
 }

@@ -17,11 +17,11 @@ const loadError = ref('')
 onMounted(async () => {
   if (import.meta.env.DEV) {
     try {
-      const res = await fetch('http://localhost:3000/goods')
+      const res = await fetch('http://localhost:8080/goods')
       if (!res.ok) throw new Error('接口返回异常')
       goods.value = await res.json()
     } catch {
-      loadError.value = '接口连接失败，请确认本地 3000 端口已经启动'
+      loadError.value = '接口连接失败，请确认本地 8080 端口已经启动'
     }
   } else {
     goods.value = [...getLocalGoods(), ...db.goods]
@@ -53,6 +53,19 @@ const paged = computed(() =>
   )
 )
 
+// 总页数：至少 1 页，避免出现"第 1 / 0 页"这种怪数字
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(filtered.value.length / pageSize))
+)
+
+function prevPage() {
+  if (currentPage.value > 1) currentPage.value--
+}
+
+function nextPage() {
+  if (currentPage.value < totalPages.value) currentPage.value++
+}
+
 watch([keyword, category, sort], () => {
   currentPage.value = 1
 })
@@ -76,85 +89,121 @@ function fav(id) {
 
 <template>
   <div class="page">
+    <!-- 头部：标题 + 统计 + 发布按钮（手机上隐藏，底栏已有发布入口） -->
     <div class="page-head">
       <div>
         <h1>全部商品</h1>
-        <p class="sub">共 {{ filtered.length }} 件 · 你想要 {{ favorites.length }} 件</p>
+        <p class="sub">共 {{ filtered.length }} 件 · 想要 {{ favorites.length }} 件</p>
       </div>
       <router-link class="publish-btn" to="/publish">+ 发布商品</router-link>
     </div>
 
-    <div class="toolbar">
-      <input v-model="keyword" class="search" placeholder="搜索商品名称" />
-      <select v-model="category" class="select">
-        <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
-      </select>
-      <select v-model="sort" class="select">
-        <option value="default">默认排序</option>
-        <option value="asc">价格从低到高</option>
-        <option value="desc">价格从高到低</option>
-      </select>
+    <!-- 筛选区 -->
+    <div class="filters">
+      <!-- 第一行：胶囊搜索框 -->
+      <label class="search">
+        <span class="search-icon">🔍</span>
+        <input v-model="keyword" placeholder="搜索商品名称" />
+      </label>
+
+      <!-- 第二行：左分类横滑 + 右排序 -->
+      <div class="filter-row">
+        <div class="cat-scroll">
+          <button
+            v-for="c in categories"
+            :key="c"
+            type="button"
+            class="cat-pill"
+            :class="{ active: category === c }"
+            @click="category = c"
+          >
+            {{ c }}
+          </button>
+        </div>
+        <select v-model="sort" class="sort-select">
+          <option value="default">默认排序</option>
+          <option value="asc">价格从低到高</option>
+          <option value="desc">价格从高到低</option>
+        </select>
+      </div>
     </div>
 
     <p v-if="loadError" class="error">{{ loadError }}</p>
 
-    <p v-else-if="filtered.length === 0" class="empty">没有找到相关商品，换个关键词或分类试试。</p>
+    <p v-else-if="filtered.length === 0" class="empty">
+      没有找到相关商品，换个关键词或分类试试。
+    </p>
 
-    <div v-else class="list">
-      <router-link class="card" v-for="item in paged" :key="item.id" :to="'/detail/' + item.id">
-        <div class="cover-wrap">
-          <img class="cover" :src="item.img" :alt="item.title" />
-          <span class="tag">{{ item.category || '其他' }}</span>
-          <button
-            type="button"
-            class="fav"
-            :class="{ on: isFav(item.id) }"
-            @click.prevent.stop="fav(item.id)"
-          >
-            {{ isFav(item.id) ? '♥' : '♡' }}
-          </button>
-        </div>
-        <div class="card-body">
-          <h3>{{ item.title }}</h3>
-          <p class="price">￥{{ item.price }}</p>
-          <p class="desc">{{ item.desc }}</p>
-          <p class="loc">📍 {{ item.location || '校内自提' }}</p>
-        </div>
-      </router-link>
-    </div>
+    <template v-else>
+      <!-- 商品网格 -->
+      <div class="list">
+        <router-link class="card" v-for="item in paged" :key="item.id" :to="'/detail/' + item.id">
+          <div class="cover-wrap">
+            <img class="cover" :src="item.img" :alt="item.title" />
+            <span class="tag">{{ item.category || '其他' }}</span>
+            <!-- .prevent 阻止跳详情，.stop 阻止冒泡 -->
+            <button
+              type="button"
+              class="fav"
+              :class="{ on: isFav(item.id) }"
+              @click.prevent.stop="fav(item.id)"
+            >
+              {{ isFav(item.id) ? '♥' : '♡' }}
+            </button>
+          </div>
+          <div class="card-body">
+            <h3>{{ item.title }}</h3>
+            <p class="desc">{{ item.desc }}</p>
+            <div class="card-foot">
+              <span class="price">￥{{ item.price }}</span>
+              <span class="loc">📍{{ item.location || '校内自提' }}</span>
+            </div>
+          </div>
+        </router-link>
+      </div>
 
-    <el-pagination
-      v-if="!loadError && filtered.length > pageSize"
-      v-model:current-page="currentPage"
-      :page-size="pageSize"
-      :total="filtered.length"
-      layout="prev, pager, next"
-      class="pager"
-    />
+      <!-- 自定义分页条：始终显示，只有一页时两个按钮都是禁用状态 -->
+      <div class="pager">
+        <button class="page-btn" type="button" :disabled="currentPage <= 1" @click="prevPage">
+          上一页
+        </button>
+        <span class="page-info">第 {{ currentPage }} / {{ totalPages }} 页</span>
+        <button
+          class="page-btn"
+          type="button"
+          :disabled="currentPage >= totalPages"
+          @click="nextPage"
+        >
+          下一页
+        </button>
+      </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
+/* 头部 */
 .page-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 .page-head h1 {
-  font-size: 26px;
-  margin-bottom: 6px;
+  font-size: 20px;
+  letter-spacing: 0.5px;
 }
 .sub {
-  color: #8a94a0;
-  font-size: 14px;
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
 }
 .publish-btn {
   background: var(--brand);
   color: #fff;
-  padding: 10px 18px;
-  border-radius: 10px;
+  padding: 9px 16px;
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -162,88 +211,160 @@ function fav(id) {
 .publish-btn:hover {
   background: var(--brand-dark);
 }
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.search,
-.select {
-  height: 40px;
-  border: 1px solid #dfe4ea;
-  border-radius: 10px;
-  padding: 0 12px;
-  font-size: 14px;
-  background: #fff;
-  color: #1f2937;
-  outline: none;
+
+/* 筛选区 */
+.filters {
+  margin-bottom: 16px;
 }
 .search {
-  flex: 1;
-  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
 }
-.search:focus,
-.select:focus {
+.search-icon {
+  font-size: 14px;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+.search input::placeholder {
+  color: var(--text-muted);
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+/* 分类胶囊：横向可滚动，隐藏滚动条 */
+.cat-scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.cat-scroll::-webkit-scrollbar {
+  display: none;
+}
+.cat-pill {
+  flex: 0 0 auto;
+  border: none;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.cat-pill.active {
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 排序下拉：和胶囊同一行，窄屏允许整行换行 */
+.sort-select {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+.sort-select:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.16);
+}
+
+/* 状态提示 */
+.error {
+  padding: 24px 0;
+  color: var(--price);
+  font-size: 14px;
+  text-align: center;
 }
 .empty {
   padding: 60px 0;
   text-align: center;
-  color: #8a94a0;
-}
-.error {
-  padding: 24px 0;
-  color: #c0392b;
+  color: var(--text-muted);
   font-size: 14px;
 }
+
+/* 商品网格：和首页一致 */
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
+  gap: 18px;
 }
+
 .card {
-  background: #fff;
-  border-radius: 14px;
+  background: var(--surface);
+  border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  box-shadow: var(--shadow);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(63, 154, 111, 0.16);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(46, 158, 107, 0.14);
 }
+
 .cover-wrap {
   position: relative;
 }
 .cover {
   display: block;
   width: 100%;
-  height: 160px;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 .tag {
   position: absolute;
   left: 10px;
   top: 10px;
-  background: rgba(63, 154, 111, 0.92);
+  background: rgba(46, 158, 107, 0.82);
   color: #fff;
-  font-size: 12px;
-  padding: 3px 8px;
-  border-radius: 999px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
 }
+
+/* 收藏：圆形半透明白底，已收藏变红 */
 .fav {
   position: absolute;
   right: 10px;
   top: 10px;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  color: #8a94a0;
-  font-size: 17px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-muted);
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -252,92 +373,103 @@ function fav(id) {
   transition: transform 0.15s, color 0.15s;
 }
 .fav:hover {
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 .fav.on {
   color: var(--price);
 }
+
 .card-body {
-  padding: 14px 16px 18px;
+  padding: 10px 12px 12px;
 }
 .card-body h3 {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
-  margin-bottom: 6px;
-  overflow: hidden;
   white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
+}
+.desc {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .price {
   color: var(--price);
   font-weight: 700;
-  font-size: 17px;
-  margin-bottom: 6px;
+  font-size: 16px;
+  flex-shrink: 0;
 }
-.desc {
-  color: #8a94a0;
-  font-size: 13px;
-  margin-bottom: 4px;
+.loc {
+  font-size: 11px;
+  color: var(--text-muted);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.loc {
-  color: #9aa5af;
-  font-size: 12px;
-}
+
+/* 自定义分页条 */
 .pager {
-  margin-top: 24px;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 14px;
+  margin-top: 22px;
 }
-@media (max-width: 640px) {
-  .page-head {
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .page-head h1 {
-    font-size: 22px;
-  }
-  .publish-btn {
-    padding: 8px 14px;
-  }
-  .toolbar {
-    gap: 8px;
-  }
-  .search {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-  .select {
-    flex: 1;
-    min-width: 0;
-  }
+.page-btn {
+  border: none;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: color 0.2s, opacity 0.2s;
+}
+.page-btn:hover:not(:disabled) {
+  color: var(--brand);
+}
+.page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.page-info {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* 手机：2 列网格，隐藏发布按钮 */
+@media (max-width: 768px) {
   .list {
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
-  .cover {
-    height: 112px;
+  .publish-btn {
+    display: none;
   }
-  .card-body {
-    padding: 10px 12px 14px;
+}
+
+/* 桌面：标题和卡片文字稍微放大 */
+@media (min-width: 769px) {
+  .page-head h1 {
+    font-size: 24px;
   }
   .card-body h3 {
-    font-size: 14px;
-  }
-  .price {
     font-size: 15px;
   }
-  .desc {
-    font-size: 12px;
-  }
-  .loc {
-    font-size: 11px;
-  }
-  .fav {
-    width: 26px;
-    height: 26px;
-    font-size: 14px;
+  .price {
+    font-size: 17px;
   }
 }
 </style>
